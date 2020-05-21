@@ -76,3 +76,15 @@ public class BashShell {
 }
 
 ----
+
+
+sample usage:
+[source,java]
+----
+ BashShell.ShellResult result=BashShell.executeCommand("cd /home/oneslide;ls");
+ if (result.isSuccess()){
+       System.out.println(result.getStdout());
+ }else {
+       System.out.println(result.getStderr());
+ }        
+----
