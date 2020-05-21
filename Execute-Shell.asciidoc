@@ -1,0 +1,78 @@
+[source,java]
+----
+/**
+ *  bash shell command utils
+ * **/
+public class BashShell {
+    public static class ShellResult{
+        String stderr;
+        String stdout;
+        boolean isSuccess;
+
+        public String getStderr() {
+            return stderr;
+        }
+
+        public void setStderr(String stderr) {
+            this.stderr = stderr;
+        }
+
+        public String getStdout() {
+            return stdout;
+        }
+
+        public void setStdout(String stdout) {
+            this.stdout = stdout;
+        }
+
+        public boolean isSuccess() {
+            return isSuccess;
+        }
+
+        public void setSuccess(boolean success) {
+            isSuccess = success;
+        }
+    }
+    /**
+     * execute the shell command
+     * @param command shell command
+     * @return ShellResult which contains stderr and stdout
+     * **/
+    public static ShellResult executeCommand(String command) throws Exception {
+        String[] commander={"/bin/bash","-c",command};
+        Process process=Runtime.getRuntime().exec(commander);
+        StringBuffer stdout=new StringBuffer();
+        StringBuffer stderr=new StringBuffer();
+        process.waitFor();
+        InputStream inputStream;
+        InputStream errStream;
+        byte[] buffer=new byte[1024];
+        byte[] errBuffer=new byte[1024];
+        ShellResult shellResult=new ShellResult();
+        if (process.exitValue()!=0){
+            inputStream =process.getInputStream();
+            errStream=process.getErrorStream();
+            shellResult.stdout= getStreamText(inputStream,stdout,buffer);
+            shellResult.stderr=getStreamText(errStream,stderr,errBuffer);
+            shellResult.isSuccess=false;
+        }else {
+            inputStream=process.getInputStream();
+            shellResult.stdout= getStreamText(inputStream,stdout,buffer);
+            shellResult.isSuccess=true;
+        }
+        // destroy the result
+        process.destroy();
+        return shellResult;
+    }
+    /*input stream char sequence concat*/
+    private static String getStreamText(InputStream inputStream,StringBuffer msg,byte[] buffer) throws IOException {
+        while (inputStream.read(buffer)>0){
+            for (int i = 0; i < 1024; i++) {
+                msg.append((char)buffer[i]);
+            }
+        }
+        return msg.toString();
+    }
+}
+
+----
