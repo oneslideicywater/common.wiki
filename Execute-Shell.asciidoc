@@ -88,3 +88,20 @@ sample usage:
        System.out.println(result.getStderr());
  }        
 ----
+
+
+== Execute Remote Command
+
+[source,java]
+----
+   public static void main(String[] args) throws Exception {
+        String command = "cat hello";
+        SSHManager instance=BashShell.requestNewSSHConnection("root",
+                "xxx","192.168.3.xxx");
+        BashShell.ShellResult result = instance.executeRemoteCommand("echo hello");
+        System.out.println(result);
+        result=instance.executeRemoteCommand("hostname -I");
+        System.out.println(result);
+        instance.close();
+    }
+----
